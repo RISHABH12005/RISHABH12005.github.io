@@ -45,9 +45,13 @@
         el.style.setProperty('--mx',(x*100).toFixed(1)+'%');
         el.style.setProperty('--my',(y*100).toFixed(1)+'%');
         if(el.classList.contains('glass-card')){
+          const rx=((.5-y)*2.2).toFixed(2);
+          const ry=((x-.5)*2.2).toFixed(2);
+          el.style.transform='translate3d(0,-5px,0) perspective(900px) rotateX('+rx+'deg) rotateY('+ry+'deg)';
         }
       },{passive:true});
       el.addEventListener('pointerleave',()=>{
+        el.style.transform='';
       },{passive:true});
     });
   }
@@ -143,8 +147,11 @@
         const r=card.getBoundingClientRect();
         const x=(e.clientX-r.left)/r.width;
         const y=(e.clientY-r.top)/r.height;
+        const rx=((.5-y)*1.5).toFixed(2);
+        const ry=((x-.5)*1.5).toFixed(2);
         card.style.setProperty('--inner-x',`${(x*100).toFixed(1)}%`);
         card.style.setProperty('--inner-y',`${(y*100).toFixed(1)}%`);
+        card.style.transform=`translate3d(0,-3px,0) perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
       },{passive:true});
       card.addEventListener('pointerleave',()=>{
         card.style.removeProperty('--inner-x');
@@ -161,8 +168,11 @@
         const r=content.getBoundingClientRect();
         const x=(e.clientX-r.left)/r.width;
         const y=(e.clientY-r.top)/r.height;
+        const rx=((.5-y)*1.1).toFixed(2);
+        const ry=((x-.5)*1.1).toFixed(2);
         content.style.setProperty('--content-x',`${(x*100).toFixed(1)}%`);
         content.style.setProperty('--content-y',`${(y*100).toFixed(1)}%`);
+        content.style.transform=`perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg)`;
       },{passive:true});
       content.addEventListener('pointerleave',()=>{
         content.style.removeProperty('--content-x');

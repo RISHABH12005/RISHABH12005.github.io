@@ -109,20 +109,12 @@ function showSlide(index, push=false){
     next.focus({preventScroll:true});
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches && next.animate){
       previous.classList.add('leaving');
-      // Adjacent cube faces share a pivot half a viewport behind the stage.
-      const radius=stage.clientWidth/2;
-      const face=(degrees,scale,opacity,offset)=>({
-        offset,opacity,
-        transform:`perspective(${radius*4}px) scale(${scale}) translateZ(${-radius}px) rotateY(${degrees*direction}deg) translateZ(${radius}px)`,
-        easing:'cubic-bezier(.34,0,.26,1)'
-      });
-      const timing={duration:560};
-      const out=previous.animate([face(0,1,1,0),face(2,.964,1,.12),
-        face(45,.92,.82,.44),face(90,.98,0,.84),face(90,1,0,1)],timing);
-      const incoming=[face(-90,1,0,0),face(-88,.964,0,.12),face(-45,.92,.86,.44),
-        face(.35,1.001,1,.91),face(0,1,1,1)];
+      const edge=side=>({opacity:0,transform:'perspective(1400px) translateX('+side*direction*95+'%) rotateY('+side*direction*32+'deg) scale(.92)'});
+      const center={opacity:1,transform:'perspective(1400px) translateX(0) rotateY(0deg) scale(1)'};
+      const timing={duration:540,easing:'cubic-bezier(.22,.75,.18,1)'};
+      const out=previous.animate([center,edge(1)],timing);
       out.onfinish=()=>{if(motion.includes(out))previous.classList.remove('leaving')};
-      motion=[out,next.animate(incoming,timing)];
+      motion=[out,next.animate([edge(-1),center],timing)];
     }
   }
 }
@@ -151,129 +143,6 @@ document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('input,textarea,select,[contenteditable]'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft')stepSlide(e.key==='ArrowRight'?1:-1);
 });
-// Group related cards without changing the main section history.
-const showCard=new Map();
-function paginate(section,selector,capacity){
-  const cards=Array.from(section.querySelectorAll(selector));
-  const controls=document.createElement('div');
-  controls.className='card-pager';
-  controls.innerHTML='<button type="button">← Previous</button><button type="button">Next →</button>';
-  section.append(controls);
-  let first=0,size=1;
-  function render(direction=0){
-    const count=cards.length;
-    size=capacity();
-    first=Math.floor(first/size)*size;
-    if(direction)first=(first+direction*size+count)%count;
-    controls.hidden=count<=size;
-    cards.forEach((card,index)=>{
-      const show=index>=first&&index<first+size;
-      card.toggleAttribute("data-offpage",!show);
-      if(!show)card.style.setProperty('display','none','important');
-      else{
-        card.style.removeProperty('display');
-        if(direction&&!prefersReduced&&card.animate)card.animate([
-          {opacity:.25,translate:(-direction*26)+'px 0'},{opacity:1,translate:'0 0'}
-        ],{duration:300,easing:'ease-out'});
-      }
-    });
-    if(direction)section.scrollTop=0;
-  }
-  showCard.set(section,card=>{
-    first=cards.indexOf(card);
-    render();
-    section.scrollTop=0;
-    if(!prefersReduced)card.animate([{outline:'2px solid #79dcff'},{outline:'2px solid transparent'}],{duration:1300});
-  });
-  controls.firstElementChild.onclick=()=>render(-1);
-  controls.lastElementChild.onclick=()=>render(1);
-  render();
-  addEventListener('resize',()=>render(),{passive:true});
-}
-const narrow=()=>innerWidth<=850;
-paginate(document.querySelector('#projects'),'.project-card',()=>1);
-paginate(document.querySelector('#experience'),'.experience-card',()=>narrow()?1:2);
-paginate(document.querySelector('#education'),'.education-grid article',()=>narrow()?1:2);
-paginate(document.querySelector('#achievements'),'.achievement-item',()=>narrow()?1:2);
-for(const [id,selector,count] of [['skills','.skill-card',6],['certificates','.certificate-card',4]]){
-  const section=document.getElementById(id);
-  paginate(section,selector,()=>{
-    const cols=narrow()?1:count===6&&innerWidth>=1040?3:2;
-    section.style.setProperty('--cols',cols);
-    return cols*(innerHeight>=750&&innerWidth>=350?2:1);
-  });
-}
-
-paginate(document.getElementById('leadership'),'.leadership-list>div',()=>narrow()&&innerHeight<810?1:3);
-
-const copyEmail=document.getElementById('copy-email');
-let copyTimer;
-copyEmail.addEventListener('click',async()=>{
-  const address=document.querySelector('.contact-email strong');
-  try{
-    await navigator.clipboard.writeText(address.textContent.trim());
-    copyEmail.textContent='Email copied';
-  }catch{
-    const range=document.createRange();
-    range.selectNodeContents(address);
-    const selection=getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    copyEmail.textContent='Email selected · Copy manually';
-  }
-  clearTimeout(copyTimer);
-  copyTimer=setTimeout(()=>copyEmail.textContent='Copy email',2400);
-});
-document.querySelectorAll('.video-thumbnail img').forEach(img=>{
-  const fallback=()=>{img.hidden=true;img.closest('a').classList.add('unavailable')};
-  img.addEventListener('error',fallback);
-  if(img.complete&&!img.naturalWidth)fallback();
-});
-// Architecture view shares the project card with its media preview.
-const pipelines={
-  bharat:['Speech','Vosk ASR','Intent detection','eSpeak NG'],
-  ids:['RFID tag','RC522 reader','ESP32-C5','Telegram alert'],
-  robot:['Inspection','Sensor data','Fault detection','Report'],
-  lms:['Sense HAT','Raspberry Pi','WebSocket','Dashboard'],
-  drone:['Raspberry Pi','MAVLink','Pixhawk','Flight control']
-};
-for(const card of document.querySelectorAll('.project-card')){
-  const media=card.querySelector('.project-media');
-  const key=card.querySelector('.project-open').dataset.project;
-  const view=document.createElement('div');
-  view.className='architecture';
-  const diagram=document.createElement('ol');
-  diagram.setAttribute('aria-label','System flow');
-  diagram.id='flow-'+key;
-  for(const name of pipelines[key]){
-    const node=document.createElement('li');
-    node.textContent=name;
-    diagram.append(node);
-  }
-  const toggle=document.createElement('button');
-  toggle.type='button';
-  toggle.setAttribute('aria-controls',diagram.id);
-  function setDiagram(open){
-    diagram.hidden=!open;
-    media.inert=open;
-    view.classList.toggle('diagram-open',open);
-    toggle.setAttribute('aria-expanded',String(open));
-    toggle.textContent=open?(key==='drone'?'Project preview':'Video preview'):'System flow';
-  }
-  toggle.onclick=()=>setDiagram(diagram.hidden);
-  media.replaceWith(view);
-  view.append(media,diagram,toggle);
-  setDiagram(true);
-}
-const processor=document.querySelector('.processor');
-processor.onclick=()=>{
-  const open=processor.getAttribute('aria-pressed')!=='true';
-  processor.setAttribute('aria-pressed',String(open));
-  processor.setAttribute('aria-label',open?'Assemble the processor':'Separate the processor layers');
-  processor.querySelector('.layer-label').textContent=open?'Assemble layers':'Expand layers';
-};
-document.getElementById('see-work').onclick=()=>goToSection('#projects');
-
 let startTouch;
 stage.addEventListener('touchstart',e=>{startTouch=e.touches.length===1?e.touches[0]:null},{passive:true});
 stage.addEventListener('touchend',e=>{
@@ -298,54 +167,13 @@ robot:{k:'ROBOTICS · MINOR I',t:'Industrial Inspection Robot',d:'Robotic inspec
 lms:{k:'IOT · ROBOTICS',t:'Livestock Monitoring System',d:'Raspberry Pi prototype combining environmental sensing, camera monitoring, obstacle detection and motorized automation.',blocks:[['Hardware','Raspberry Pi 4B, Sense HAT, BrickPi, 5MP camera, ultrasonic sensors and speed motors'],['Software','FastAPI, WebSockets, OpenCV, Picamera2 and remote monitoring/control']],url:'https://github.com/RISHABH12005/LMS',demo:['https://youtu.be/3OHgyslehkU','https://youtu.be/zO6NGybyWHo','https://youtu.be/kuSZj3ih_E0','https://youtu.be/LwxY2EQF_1k']},
 drone:{k:'DRONE · EMBEDDED SYSTEMS',t:'AI-Driven Surveillance Drone',d:'Major project focused on aerial surveillance using a flight-controller and companion-computing architecture.',blocks:[['System','Pixhawk flight control, Raspberry Pi companion computing and telemetry'],['Engineering','MAVLink-based communication, mission execution and real-time monitoring']],url:'https://github.com/RISHABH12005/Major-I'}
 };
-const navItems=[['→','About / Education','#education','SECTION'],['→','Experience','#experience','SECTION'],['→','Projects','#projects','SECTION'],['→','Achievements','#achievements','SECTION'],['→','Leadership','#leadership','SECTION'],['→','Skills','#skills','SECTION'],['→','Certificates','#certificates','SECTION'],['→','Contact','#contact','SECTION'],['⌘','GitHub','https://github.com/RISHABH12005','EXTERNAL'],['↗','LinkedIn','https://www.linkedin.com/in/rishabh12005','EXTERNAL']];
+const navItems=[['01','Education','#education','SECTION'],['02','Experience','#experience','SECTION'],['03','Projects','#projects','SECTION'],['04','Achievements','#achievements','SECTION'],['05','Leadership','#leadership','SECTION'],['06','Skills','#skills','SECTION'],['07','Certificates','#certificates','SECTION'],['08','Contact','#contact','SECTION'],['⌘','GitHub','https://github.com/RISHABH12005','EXTERNAL'],['↗','LinkedIn','https://www.linkedin.com/in/rishabh12005','EXTERNAL']];
 function openHud(){hud?.classList.add('open');hud?.setAttribute('aria-hidden','false');if(input){input.value='';render('');setTimeout(()=>input.focus(),30)}}
 function closeHud(){hud?.classList.remove('open');hud?.setAttribute('aria-hidden','true')}
-const searchable=Object.entries(projects).map(([id,p])=>['↗',p.t,'#projects','PROJECT',id,p.k+' '+p.d]);
-const skillItems=Array.from(document.querySelectorAll('.skill-card'),(card,i)=>
-  ['→',card.querySelector('h3').textContent,'#skills','SKILL',i,card.textContent]);
-function render(q=''){
-  if(!results)return;
-  const term=q.trim().toLowerCase();
-  const items=[...navItems,...searchable,...skillItems].filter(item=>
-    [item[1],item[3],item[5]].join(' ').toLowerCase().includes(term));
-  results.replaceChildren();
-  for(const [symbol,title,target,type,id] of items){
-    const b=document.createElement('button');
-    b.className='command-item';
-    b.dataset.target=target;
-    b.innerHTML='<b></b><span><strong></strong><small></small></span><em>↗</em>';
-    b.querySelector('b').textContent=symbol;
-    b.querySelector('strong').textContent=title;
-    b.querySelector('small').textContent=type;
-    b.onclick=()=>{
-      closeHud();
-      if(!target.startsWith('#'))return window.open(target,'_blank','noopener');
-      goToSection(target);
-      const section=document.querySelector(target);
-      const card=type==='PROJECT'?section.querySelector('[data-project="'+id+'"]').closest('article'):
-        type==='SKILL'?section.querySelectorAll('.skill-card')[id]:null;
-      if(card)showCard.get(section)?.(card);
-      section.focus({preventScroll:true});
-    };
-    results.append(b);
-  }
-  if(!items.length)results.textContent='No matches. Try Raspberry Pi, Android or networking.';
-}
-hud?.addEventListener('keydown',e=>{
-  const options=[...results.querySelectorAll('button')];
-  if(!options.length)return;
-  const index=options.indexOf(document.activeElement);
-  if(e.key==='Enter'&&e.target===input){e.preventDefault();options[0].click()}
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    e.preventDefault();
-    const next=index+(e.key==='ArrowDown'?1:-1);
-    (next<0||next>=options.length?input:options[next]).focus();
-  }
-});
+function render(q=''){if(!results)return;const term=q.toLowerCase();const list=navItems.filter(x=>(x[1]+' '+x[3]).toLowerCase().includes(term));results.innerHTML=list.map(x=>'<button class="command-item" data-target="'+x[2]+'"><b>'+x[0]+'</b><span><strong>'+x[1]+'</strong><small>'+x[3]+'</small></span><em>↗</em></button>').join('')||'<div class="command-item"><b>—</b><span><strong>No result</strong><small>Try “projects”, “achievements”, “skills” or “contact”.</small></span></div>';results.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{const target=b.dataset.target;closeHud();if(target.startsWith('#'))goToSection(target);else window.open(target,'_blank','noopener')})}
 trigger?.addEventListener('click',openHud);input?.addEventListener('input',e=>render(e.target.value));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openHud()}if(e.key==='Escape'){closeHud();closeProject()}});
 document.querySelectorAll('[data-command-close]').forEach(x=>x.addEventListener('click',closeHud));
-function openProject(key){const p=projects[key];if(!p||!modalContent)return;modalContent.innerHTML='<span class="modal-kicker">'+p.k+'</span><h2 class="modal-title">'+p.t+'</h2><p class="modal-copy">'+p.d+'</p><div class="modal-layout">'+p.blocks.map(b=>'<div class="modal-block"><strong>'+b[0]+'</strong><p>'+b[1]+'</p></div>').join('')+'</div><div class="modal-actions"><a href="'+p.url+'" target="_blank" rel="noopener noreferrer">VIEW GITHUB ↗</a>'+(p.demo||[]).map((d,i)=>'<a href="'+d+'" target="_blank" rel="noopener noreferrer">WATCH DEMO ↗</a>').join('')+'</div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false')}
+function openProject(key){const p=projects[key];if(!p||!modalContent)return;modalContent.innerHTML='<span class="modal-kicker">'+p.k+'</span><h2 class="modal-title">'+p.t+'</h2><p class="modal-copy">'+p.d+'</p><div class="modal-layout">'+p.blocks.map(b=>'<div class="modal-block"><strong>'+b[0]+'</strong><p>'+b[1]+'</p></div>').join('')+'</div><div class="modal-actions"><a href="'+p.url+'" target="_blank" rel="noopener noreferrer">VIEW GITHUB ↗</a>'+(p.demo||[]).map((d,i)=>'<a href="'+d+'" target="_blank" rel="noopener noreferrer">WATCH DEMO '+(i+1)+' ↗</a>').join('')+'</div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false')}
 function closeProject(){modal?.classList.remove('open');modal?.setAttribute('aria-hidden','true')}document.querySelectorAll('.project-open').forEach(b=>b.addEventListener('click',()=>openProject(b.dataset.project)));document.querySelectorAll('[data-project-close]').forEach(x=>x.addEventListener('click',closeProject));
 function showToast(t){if(!toast)return;toast.textContent=t;toast.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toast.classList.remove('show'),2200)}
 const sync=document.querySelector('#github-sync');

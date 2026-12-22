@@ -182,6 +182,22 @@ html.liquid-glass-ready .glass-card:hover::after{
   }
 }
 
+/* Small status beacon and technical HUD accents. */
+.site-header nav::before{
+  content:"LIVE";
+  position:absolute;
+  left:-64px;
+  top:50%;
+  transform:translateY(-50%);
+  font:700 8px/1 "Space Grotesk",sans-serif;
+  letter-spacing:.16em;
+  color:rgba(185,205,255,.55);
+}
+
+@media(max-width:760px){
+  .site-header nav::before{display:none}
+}
+
 /* Stronger focus states without breaking the glass visual. */
 a:focus-visible,
 button:focus-visible,
