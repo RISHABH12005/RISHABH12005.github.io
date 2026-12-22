@@ -69,209 +69,90 @@ document.addEventListener('keydown',e=>{
     link.addEventListener('click',()=>move(link));
   });
   nav.addEventListener('mouseleave',active);
+  document.querySelector('main').addEventListener('sectionchange',active);
+  document.fonts?.ready.then(active);
   addEventListener('resize',active,{passive:true});
   requestAnimationFrame(active);
 })();
 
 
 
-const mount=document.querySelector('#scene');
-if(mount){
- /* CSS gradients provide enough depth on touch and reduced-motion devices.
-    Avoid creating a canvas and animation loop where it cannot add useful
-    interaction, especially on mobile GPUs. */
- if(isTouch||prefersReduced) {
-   mount.classList.add('scene-css-only');
- } else {
- const canvas=document.createElement('canvas');
- canvas.className='star-canvas';
- mount.append(canvas);
- const ctx=canvas.getContext('2d',{alpha:true});
- let w=0,h=0,dpr=1,last=0,visible=true;
- const pointer={x:0,y:0}, stars=[],dust=[],meteors=[],nebula=[];
- const rand=(a,b)=>a+Math.random()*(b-a);
-
- const resize=()=>{
-   dpr=Math.min(devicePixelRatio||1,1.25);
-   w=innerWidth;h=innerHeight;
-   canvas.width=w*dpr;canvas.height=h*dpr;
-   ctx.setTransform(dpr,0,0,dpr,0,0);
-   stars.length=0;dust.length=0;nebula.length=0;
-   const area=w*h;
-   const starCount=isTouch?120:Math.min(700,Math.max(320,Math.floor(area/2600)));
-   const dustCount=isTouch?45:Math.min(150,Math.max(60,Math.floor(area/14000)));
-
-   for(let i=0;i<starCount;i++){
-     stars.push({
-       x:Math.random(),y:Math.random(),z:rand(.08,1),
-       r:rand(.18,1.05),a:rand(.2,.8),phase:rand(0,Math.PI*2),
-       tw:rand(.35,1.7),dr:rand(-.000004,.000004)
-     });
-   }
-   for(let i=0;i<dustCount;i++){
-     dust.push({
-       x:Math.random(),y:Math.random(),z:rand(.15,.75),
-       r:rand(.25,1.5),a:rand(.018,.075),phase:rand(0,6.28)
-     });
-   }
-
-   /* Sparse nebula clouds. Each cloud is drawn with a radial gradient,
-      producing depth without a heavy image or external asset. */
-   for(let i=0;i<7;i++){
-     nebula.push({
-       x:rand(-.1,1.1),y:rand(.05,1.05),
-       rx:rand(.12,.34),ry:rand(.08,.24),
-       hue:i%2?'violet':'blue',phase:rand(0,6.28)
-     });
-   }
- };
-
- const spawnMeteor=()=>{
-   if(prefersReduced||meteors.length>1||Math.random()>.0015)return;
-   meteors.push({
-     x:rand(w*.05,w*.72),y:rand(h*.02,h*.38),
-     vx:rand(7,12),vy:rand(3.8,6.8),
-     life:0,max:rand(45,90)
-   });
- };
-
- const drawNebula=(t)=>{
-   ctx.save();
-   ctx.globalCompositeOperation='screen';
-   for(const n of nebula){
-     const drift=Math.sin(t*.000035+n.phase)*.018;
-     const x=(n.x+drift)*w+pointer.x*18;
-     const y=(n.y+Math.cos(t*.000028+n.phase)*.012)*h+pointer.y*12;
-     const rx=n.rx*w,ry=n.ry*h;
-     const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));
-     if(n.hue==='violet'){
-       g.addColorStop(0,'rgba(108,82,255,.055)');
-       g.addColorStop(.35,'rgba(72,58,180,.025)');
-       g.addColorStop(1,'rgba(20,15,55,0)');
-     }else{
-       g.addColorStop(0,'rgba(76,120,255,.055)');
-       g.addColorStop(.38,'rgba(48,74,180,.025)');
-       g.addColorStop(1,'rgba(12,20,55,0)');
-     }
-     ctx.fillStyle=g;
-     ctx.fillRect(x-rx*1.4,y-ry*1.4,rx*2.8,ry*2.8);
-   }
-   ctx.restore();
- };
-
- const drawMilkyWay=(t)=>{
-   /* A very low-opacity diagonal galactic dust lane gives the field a
-      natural astronomical structure instead of a flat star wallpaper. */
-   ctx.save();
-   ctx.translate(w*.5,h*.5);
-   ctx.rotate(-.29+pointer.x*.015);
-   const g=ctx.createLinearGradient(-w*.75,0,w*.75,0);
-   g.addColorStop(0,'rgba(110,125,180,0)');
-   g.addColorStop(.25,'rgba(105,120,175,.018)');
-   g.addColorStop(.5,'rgba(215,225,255,.04)');
-   g.addColorStop(.75,'rgba(105,120,175,.018)');
-   g.addColorStop(1,'rgba(110,125,180,0)');
-   ctx.fillStyle=g;
-   ctx.filter='blur(22px)';
-   ctx.fillRect(-w*.85,-h*.06,w*1.7,h*.12);
-   ctx.restore();
- };
-
- const drawStars=(t)=>{
-   for(const s of stars){
-     s.x+=s.dr*s.z;
-     if(s.x>1.05)s.x=-.05;
-     if(s.x<-.05)s.x=1.05;
-     const px=pointer.x*(7+18*s.z);
-     const py=pointer.y*(5+14*s.z);
-     const x=s.x*w+px,y=s.y*h+py;
-     const tw=prefersReduced?1:.72+.28*Math.sin(t*.001*s.tw+s.phase);
-     const a=s.a*tw*(.3+.7*s.z);
-     const radius=s.r*(.45+.9*s.z);
-     ctx.beginPath();
-     ctx.fillStyle='rgba(220,229,255,'+a+')';
-     ctx.arc(x,y,radius,0,Math.PI*2);
-     ctx.fill();
-     if(s.z>.9&&radius>0.8&&!prefersReduced){
-       const glow=ctx.createRadialGradient(x,y,0,x,y,radius*4);
-       glow.addColorStop(0,'rgba(240,245,255,'+(a*.16)+')');
-       glow.addColorStop(1,'rgba(240,245,255,0)');
-       ctx.fillStyle=glow;
-       ctx.beginPath();ctx.arc(x,y,radius*4,0,Math.PI*2);ctx.fill();
-     }
-   }
- };
-
- const drawDust=(t)=>{
-   ctx.save();
-   ctx.globalCompositeOperation='screen';
-   for(const d of dust){
-     const x=d.x*w+pointer.x*(10+d.z*18);
-     const y=d.y*h+pointer.y*(8+d.z*12)+Math.sin(t*.00012+d.phase)*2*d.z;
-     ctx.beginPath();
-     ctx.fillStyle='rgba(150,166,205,'+d.a+')';
-     ctx.arc(x,y,d.r*(.7+d.z),0,Math.PI*2);
-     ctx.fill();
-   }
-   ctx.restore();
- };
-
- const drawMeteors=()=>{
-   for(let i=meteors.length-1;i>=0;i--){
-     const m=meteors[i];
-     m.life++;m.x+=m.vx;m.y+=m.vy;
-     const f=Math.max(0,1-m.life/m.max);
-     const g=ctx.createLinearGradient(m.x-110,m.y-60,m.x,m.y);
-     g.addColorStop(0,'rgba(205,221,255,0)');
-     g.addColorStop(.72,'rgba(220,232,255,'+(f*.22)+')');
-     g.addColorStop(1,'rgba(255,255,255,'+(f*.75)+')');
-     ctx.strokeStyle=g;ctx.lineWidth=1.2;
-     ctx.beginPath();ctx.moveTo(m.x-110,m.y-60);ctx.lineTo(m.x,m.y);ctx.stroke();
-     if(m.life>m.max||m.x>w+120||m.y>h+80)meteors.splice(i,1);
-   }
- };
-
- const frame=t=>{
-   requestAnimationFrame(frame);
-   if(!visible||t-last<50)return;
-   last=t;
-   ctx.clearRect(0,0,w,h);
-   drawNebula(t);
-   drawMilkyWay(t);
-   drawDust(t);
-   drawStars(t);
-   spawnMeteor();
-   drawMeteors();
- };
- addEventListener('resize',resize,{passive:true});
- let pointerRaf=0;
- let pointerEvent=null;
- addEventListener('pointermove',e=>{
-   pointerEvent=e;
-   if(pointerRaf)return;
-   pointerRaf=requestAnimationFrame(()=>{
-     pointer.x=pointerEvent.clientX/innerWidth-.5;
-     pointer.y=pointerEvent.clientY/innerHeight-.5;
-     document.documentElement.style.setProperty('--bg-parallax-x',(pointer.x*12).toFixed(2)+'px');
-     document.documentElement.style.setProperty('--bg-parallax-y',(pointer.y*8).toFixed(2)+'px');
-     pointerRaf=0;
-   });
- },{passive:true});
- addEventListener('scroll',()=>{
-   if(prefersReduced)return;
-   const depth=Math.min(scrollY/Math.max(document.body.scrollHeight-innerHeight,1),1);
-   document.documentElement.style.setProperty('--bg-scroll-depth',depth.toFixed(4));
- },{passive:true});
- document.addEventListener('visibilitychange',()=>visible=!document.hidden);
- resize();requestAnimationFrame(frame);
- }
+// Keep each section mounted so glass surfaces retain their dimensions.
+const slides=[...document.querySelectorAll('main > section[id]')];
+const tabs=[...document.querySelectorAll('#primary-nav a,.mobile-glass-link')];
+const stage=document.querySelector('main');
+let current=-1;
+let motion=[];
+function showSlide(index, push=false){
+  if(index<0||index===current)return;
+  const previous=slides[current], next=slides[index];
+  const delta=index-current;
+  const direction=Math.sign(delta)*(Math.abs(delta)>slides.length/2?-1:1);
+  current=index;
+  motion.forEach(animation=>animation.cancel());
+  motion=[];
+  slides.forEach(s=>{
+    s.inert=s!==next;
+    s.classList.toggle('selected',s===next);
+    s.classList.remove('leaving');
+  });
+  next.scrollTop=0;
+  tabs.forEach(link=>{
+    const active=link.hash==='#'+next.id;
+    link.classList.toggle('is-active',active);
+    if(active)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  if(push)history.pushState(null,'','#'+next.id);
+  stage.dispatchEvent(new Event('sectionchange'));
+  if(previous){
+    next.focus({preventScroll:true});
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches && next.animate){
+      previous.classList.add('leaving');
+      const edge=side=>({opacity:0,transform:'perspective(1400px) translateX('+side*direction*95+'%) rotateY('+side*direction*32+'deg) scale(.92)'});
+      const center={opacity:1,transform:'perspective(1400px) translateX(0) rotateY(0deg) scale(1)'};
+      const timing={duration:540,easing:'cubic-bezier(.22,.75,.18,1)'};
+      const out=previous.animate([center,edge(1)],timing);
+      out.onfinish=()=>{if(motion.includes(out))previous.classList.remove('leaving')};
+      motion=[out,next.animate([edge(-1),center],timing)];
+    }
+  }
 }
-
+function goToSection(hash,push=true){
+  const i=slides.findIndex(s=>'#'+s.id===hash);
+  showSlide(i<0?0:i,push);
+}
+slides.forEach(s=>{
+  s.tabIndex=-1;
+  s.setAttribute('aria-label',s.querySelector('.section-kicker em').textContent);
+});
+document.documentElement.classList.add('deck');
+goToSection(location.hash,false);
+tabs.forEach(link=>link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  goToSection(link.hash);
+}));
+addEventListener('popstate',()=>goToSection(location.hash,false));
+addEventListener('hashchange',()=>goToSection(location.hash,false));
+const blocked=()=>document.querySelector('body.nav-open,.command-hud.open,.project-modal.open');
+function stepSlide(step){
+  if(!blocked())showSlide((current+step+slides.length)%slides.length,true);
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft')stepSlide(e.key==='ArrowRight'?1:-1);
+});
+let startTouch;
+stage.addEventListener('touchstart',e=>{startTouch=e.touches.length===1?e.touches[0]:null},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(!startTouch||e.touches.length)return;
+  const dx=e.changedTouches[0].clientX-startTouch.clientX;
+  const dy=e.changedTouches[0].clientY-startTouch.clientY;
+  startTouch=null;
+  if(Math.abs(dx)>Math.max(64,Math.abs(dy)*1.6))stepSlide(Math.sign(dx));
+},{passive:true});
 if(!prefersReduced&&!isTouch)document.querySelectorAll('.glass-card,.glass-panel').forEach(card=>card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')},{passive:true}));
-if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.section-kicker,.section-title,.education-grid,.experience-grid,.project-grid,.achievement-shell,.leadership-shell,.skills-grid,.video-lab-grid,.certificate-grid,.contact-shell').forEach(el=>{el.classList.add('reveal');if(prefersReduced)el.classList.add('is-visible');else observer.observe(el)});const links=[...document.querySelectorAll('#primary-nav a,.mobile-glass-link')],sections=[...document.querySelectorAll('main section[id]')];const active=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('is-active',l.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-38% 0px -52% 0px'});sections.forEach(s=>active.observe(s))}
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const target=document.querySelector(a.getAttribute('href'));if(!target)return;e.preventDefault();target.scrollIntoView({behavior:prefersReduced?'auto':'smooth',block:'start'})}));
-addEventListener('scroll',()=>document.body.classList.toggle('has-scrolled',scrollY>24),{passive:true});
-
 const schema={'@context':'https://schema.org','@type':'Person',name:'Rishabh Jain',url:'https://rishabh12005.me/',email:'mailto:2r10j5@gmail.com',sameAs:['https://github.com/RISHABH12005','https://www.linkedin.com/in/rishabh12005','https://www.youtube.com/@RISHABH12005']};const schemaScript=document.createElement('script');schemaScript.type='application/ld+json';schemaScript.textContent=JSON.stringify(schema);document.head.appendChild(schemaScript);
 
 /* Advanced command center, project intelligence and public GitHub telemetry */
@@ -284,12 +165,12 @@ bharat:{k:'EDGE AI · RASPBERRY PI',t:'Bharat AI-SoC',d:'Offline Hindi voice ass
 ids:{k:'IOT · SECURITY',t:'Intrusion Detection System',d:'ESP32-C5 security platform combining RFID identity, Wi-Fi client monitoring, MQTT events and Telegram control.',blocks:[['Detection','RC522 UID mapping, unknown-card alerts, replay detection and blocking logic'],['Network','Station + access-point mode, MQTT topics for scans, alerts and connected clients']],url:'https://github.com/RISHABH12005/Minor-II',demo:['https://youtu.be/7MgyB5kLQ8M']},
 robot:{k:'ROBOTICS · MINOR I',t:'Industrial Inspection Robot',d:'Robotic inspection and maintenance platform designed for industrial environments, anomaly detection and reporting.',blocks:[['Mission','Autonomous or semi-autonomous navigation with inspection and maintenance tasks'],['Documentation','Project report, SRS, presentations and robot test references are maintained in GitHub']],url:'https://github.com/RISHABH12005/Minor-I',demo:['https://youtu.be/C9t8dvpeLmY']},
 lms:{k:'IOT · ROBOTICS',t:'Livestock Monitoring System',d:'Raspberry Pi prototype combining environmental sensing, camera monitoring, obstacle detection and motorized automation.',blocks:[['Hardware','Raspberry Pi 4B, Sense HAT, BrickPi, 5MP camera, ultrasonic sensors and speed motors'],['Software','FastAPI, WebSockets, OpenCV, Picamera2 and remote monitoring/control']],url:'https://github.com/RISHABH12005/LMS',demo:['https://youtu.be/3OHgyslehkU','https://youtu.be/zO6NGybyWHo','https://youtu.be/kuSZj3ih_E0','https://youtu.be/LwxY2EQF_1k']},
-drone:{k:'DRONE · EMBEDDED SYSTEMS',t:'AI Driven Surveillance Drone',d:'Major project focused on aerial surveillance using a flight-controller and companion-computing architecture.',blocks:[['System','Pixhawk flight control, Raspberry Pi companion computing and telemetry'],['Engineering','MAVLink-based communication, mission execution and real-time monitoring']],url:'https://github.com/RISHABH12005/Major-I'}
+drone:{k:'DRONE · EMBEDDED SYSTEMS',t:'AI-Driven Surveillance Drone',d:'Major project focused on aerial surveillance using a flight-controller and companion-computing architecture.',blocks:[['System','Pixhawk flight control, Raspberry Pi companion computing and telemetry'],['Engineering','MAVLink-based communication, mission execution and real-time monitoring']],url:'https://github.com/RISHABH12005/Major-I'}
 };
 const navItems=[['01','Education','#education','SECTION'],['02','Experience','#experience','SECTION'],['03','Projects','#projects','SECTION'],['04','Achievements','#achievements','SECTION'],['05','Leadership','#leadership','SECTION'],['06','Skills','#skills','SECTION'],['07','Certificates','#certificates','SECTION'],['08','Contact','#contact','SECTION'],['⌘','GitHub','https://github.com/RISHABH12005','EXTERNAL'],['↗','LinkedIn','https://www.linkedin.com/in/rishabh12005','EXTERNAL']];
 function openHud(){hud?.classList.add('open');hud?.setAttribute('aria-hidden','false');if(input){input.value='';render('');setTimeout(()=>input.focus(),30)}}
 function closeHud(){hud?.classList.remove('open');hud?.setAttribute('aria-hidden','true')}
-function render(q=''){if(!results)return;const term=q.toLowerCase();const list=navItems.filter(x=>(x[1]+' '+x[3]).toLowerCase().includes(term));results.innerHTML=list.map(x=>'<button class="command-item" data-target="'+x[2]+'"><b>'+x[0]+'</b><span><strong>'+x[1]+'</strong><small>'+x[3]+'</small></span><em>↗</em></button>').join('')||'<div class="command-item"><b>—</b><span><strong>No result</strong><small>Try “projects”, “achievements”, “skills” or “contact”.</small></span></div>';results.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{const target=b.dataset.target;closeHud();if(target.startsWith('#'))document.querySelector(target)?.scrollIntoView({behavior:prefersReduced?'auto':'smooth'});else window.open(target,'_blank','noopener')})}
+function render(q=''){if(!results)return;const term=q.toLowerCase();const list=navItems.filter(x=>(x[1]+' '+x[3]).toLowerCase().includes(term));results.innerHTML=list.map(x=>'<button class="command-item" data-target="'+x[2]+'"><b>'+x[0]+'</b><span><strong>'+x[1]+'</strong><small>'+x[3]+'</small></span><em>↗</em></button>').join('')||'<div class="command-item"><b>—</b><span><strong>No result</strong><small>Try “projects”, “achievements”, “skills” or “contact”.</small></span></div>';results.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{const target=b.dataset.target;closeHud();if(target.startsWith('#'))goToSection(target);else window.open(target,'_blank','noopener')})}
 trigger?.addEventListener('click',openHud);input?.addEventListener('input',e=>render(e.target.value));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openHud()}if(e.key==='Escape'){closeHud();closeProject()}});
 document.querySelectorAll('[data-command-close]').forEach(x=>x.addEventListener('click',closeHud));
 function openProject(key){const p=projects[key];if(!p||!modalContent)return;modalContent.innerHTML='<span class="modal-kicker">'+p.k+'</span><h2 class="modal-title">'+p.t+'</h2><p class="modal-copy">'+p.d+'</p><div class="modal-layout">'+p.blocks.map(b=>'<div class="modal-block"><strong>'+b[0]+'</strong><p>'+b[1]+'</p></div>').join('')+'</div><div class="modal-actions"><a href="'+p.url+'" target="_blank" rel="noopener noreferrer">VIEW GITHUB ↗</a>'+(p.demo||[]).map((d,i)=>'<a href="'+d+'" target="_blank" rel="noopener noreferrer">WATCH DEMO '+(i+1)+' ↗</a>').join('')+'</div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false')}

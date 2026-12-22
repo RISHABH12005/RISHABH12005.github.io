@@ -178,3 +178,94 @@ html.liquid-glass-fallback .glass-card{
     overscroll-behavior:contain;
   }
 }
+
+/* One viewport, with overflow confined to the current section. */
+html.deck,html.deck body{height:100%;overflow:hidden!important}
+.deck main{position:fixed!important;inset:0;height:100vh;height:100dvh;overflow:clip}
+.deck main>.section[id]{
+  position:absolute!important;inset:0;height:100%!important;min-height:0!important;
+  margin:0 auto!important;padding-block:92px max(40px,env(safe-area-inset-bottom))!important;
+  overflow:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-behavior:auto;
+  scrollbar-width:thin;scrollbar-color:#ffffff26 transparent;
+  visibility:hidden;pointer-events:none;outline:none;
+}
+.deck main>.section.selected,.deck main>.section.leaving{visibility:visible}
+.deck main>.section.selected{pointer-events:auto;z-index:2}
+.deck #scene{background:#03050a!important;opacity:1!important;overflow:hidden}
+.deck #scene::before,.deck #scene::after{
+  content:"";position:absolute;inset:-22%!important;opacity:1!important;
+  filter:none!important;mix-blend-mode:normal!important;
+  background:radial-gradient(ellipse 36% 42% at 24% 36%,#3c60864a,transparent),
+             radial-gradient(ellipse 35% 34% at 76% 70%,#45457b44,transparent)!important;
+  animation:drift 19s ease-in-out infinite alternate!important;
+}
+.deck #scene::after{
+  background:radial-gradient(ellipse 30% 32% at 63% 27%,#47718432,transparent)!important;
+  animation-duration:26s!important;animation-direction:alternate-reverse!important;
+}
+@keyframes drift{from{translate:-6% -5%;rotate:-5deg}to{translate:8% 6%;rotate:7deg}}
+.deck main .section :is(.education-card,.profile-card,.project-card,.experience-card,.certificate-card,.skill-card,.achievement-item,.leadership-list>div,.contact-links){
+  background:linear-gradient(130deg,#b9dcff13,transparent 55%),#0d152266!important;
+  border:1px solid #d1e7ff2e!important;
+  box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #ffffff08,0 14px 34px #0003!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+}
+.deck main .section :is(.education-card,.profile-card,.project-card,.experience-card,.certificate-card,.skill-card,.achievement-item):is(:hover,:focus-within){
+  border-color:#c7e8ff66!important;box-shadow:inset 0 1px 0 #ffffff38,0 12px 40px #4888dd17!important;
+}
+.deck #primary-nav a{font-size:11px!important;padding:11px clamp(7px,1vw,14px)!important}
+.deck #primary-nav .nav-slider{opacity:1!important}
+.deck :is(a,button):focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+@media(max-width:900px){.deck #primary-nav a{font-size:10px!important;padding:11px 6px!important;letter-spacing:0!important}}
+@media(max-width:760px){.deck main>.section[id]{padding-top:max(70px,calc(env(safe-area-inset-top) + 54px))!important}}
+@media(prefers-reduced-motion:reduce){.deck #scene::before,.deck #scene::after{animation:none!important}}
+.deck main>section.section[id]{
+  display:block!important;align-content:start!important;
+  padding-inline:clamp(14px,4vw,58px)!important;
+}
+.deck main #education h1{font-size:clamp(48px,7.3vw,104px)!important;line-height:.98!important}
+.deck main #education .section-intro{margin-bottom:clamp(18px,3vh,32px)!important;gap:20px!important}
+.deck main #education :is(.education-card,.profile-card){padding:clamp(20px,2.3vw,34px)!important;min-height:0!important}
+.deck main #education :is(.education-card,.profile-card) h2{font-size:clamp(23px,2.2vw,34px)!important;line-height:1.12!important}
+.deck main #education .education-grid{margin-top:18px!important}
+.deck main .section-kicker{margin-bottom:20px!important}
+.deck main .section-title h2,.deck main .leadership-copy h2,.deck main .contact-copy h2{font-size:clamp(36px,5.3vw,76px)!important}
+.deck main{top:78px;height:calc(100vh - 78px);height:calc(100dvh - 78px)}
+.deck main>section.section[id]{padding-top:10px!important;padding-bottom:24px!important}
+.deck main #education .education-shell{padding:clamp(4px,1.3vw,18px)!important;margin:0!important}
+.deck main #education .education-grid{align-items:stretch!important}
+.deck main #education .education-grid article{height:auto!important;align-self:stretch!important}
+.deck main #education .education-grid article p:not(.mini-label),.deck main #education .intro-copy{
+  font-size:clamp(15px,1.12vw,18px)!important;line-height:1.55!important;margin-block:10px!important;color:#c6cedb!important
+}
+.deck main #education .education-grid article h2{margin:14px 0!important}
+@media(min-width:1000px){
+  .deck main #education .section-intro{display:grid!important;grid-template-columns:1.5fr 1fr!important;align-items:center!important}
+  .deck main #education h1{font-size:clamp(60px,6.25vw,92px)!important}
+}
+@media(max-width:760px){
+  .deck main{top:calc(58px + env(safe-area-inset-top));height:calc(100dvh - 58px - env(safe-area-inset-top))}
+  .deck main #education .education-shell{padding:0!important}
+}
+.deck main #education.section{padding-block:10px 24px!important}
+.deck main #education .profile-card p{max-width:none!important}
+.deck main #education .section-intro h1{white-space:normal!important}
+.deck main #education .section-intro h1 span{display:inline!important}
+.deck main .section-title h2,.deck main .leadership-copy h2{line-height:1.06!important;margin-block:12px!important}
+@media(max-width:760px){
+  #mobile-glass-root.mobile-glass-root{
+    position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    max-width:none!important;max-height:none!important;transform:none!important
+  }
+  #mobile-glass-root #mobile-glass-nav{
+    inset:50% auto auto 50%!important;height:auto!important;width:min(390px,calc(100vw - 28px))!important;
+    max-height:calc(100dvh - 116px)!important;transform:translate(-50%,-50%)!important;touch-action:pan-y!important
+  }
+  #mobile-glass-nav .mobile-nav-links{grid-template-columns:1fr!important;grid-auto-rows:auto!important}
+  #mobile-glass-nav .mobile-nav-links .mobile-glass-link{
+    inset:auto!important;position:relative!important;width:100%!important;margin:0!important;height:46px!important;min-height:44px!important
+  }
+  body.nav-open #mobile-glass-root .mobile-nav-backdrop{inset:0!important;width:100vw!important;height:100dvh!important}
+  .deck main .section-title h2{font-size:clamp(27px,8vw,38px)!important}
+}
