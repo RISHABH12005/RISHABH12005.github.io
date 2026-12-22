@@ -269,3 +269,9 @@ html.deck,html.deck body{height:100%;overflow:hidden!important}
   body.nav-open #mobile-glass-root .mobile-nav-backdrop{inset:0!important;width:100vw!important;height:100dvh!important}
   .deck main .section-title h2{font-size:clamp(27px,8vw,38px)!important}
 }
+
+/* Hide decorative navigation status, section kickers and scrollbar chrome. */
+.site-header nav::before{content:none!important;display:none!important}
+main .section-kicker{display:none!important}
+.deck main>.section[id]{scrollbar-width:none!important;-ms-overflow-style:none}
+.deck main>.section[id]::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
