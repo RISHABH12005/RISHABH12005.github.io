@@ -166,3 +166,15 @@ html.liquid-glass-fallback .glass-card{
   backdrop-filter:blur(20px) saturate(125%)!important;
   -webkit-backdrop-filter:blur(20px) saturate(125%)!important;
 }
+
+/* Keep the overlay inside the visible screen as mobile browser bars move. */
+@media (max-width:760px){
+  .mobile-glass-root{
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+  }
+  .mobile-glass-root .mobile-nav-panel{
+    overscroll-behavior:contain;
+  }
+}
