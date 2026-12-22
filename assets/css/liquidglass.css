@@ -474,3 +474,100 @@ html.deck main #skills .skills-grid .skill-card{align-self:stretch!important;hei
  html.deck main #contact .contact-shell,html.deck main #leadership .leadership-shell{margin-top:clamp(16px,7vh,84px)!important}
  html.deck main #contact .contact-shell .contact-copy h2{font-size:clamp(42px,4.8vw,84px)!important}
 }
+
+/* Graphite surfaces and instrument-style controls */
+html.deck{--acid:#80e5ff;--line:#9ccae12b;--mono:ui-monospace,Consolas,monospace}
+html.deck #scene{background:#050a10!important}
+html.deck #scene::before{background:radial-gradient(ellipse at 70% 35%,#12334b90,transparent 48%),radial-gradient(ellipse at 20% 70%,#16314269,transparent 41%)!important}
+html.deck #scene::after{background:linear-gradient(123deg,transparent 38%,#3786b513,transparent 70%)!important}
+html.deck .site-header #primary-nav,
+html.deck main :is(#education,#experience,#projects,#achievements,#leadership,#skills,#certificates,#contact) :is(article,.leadership-list>div,.contact-links,.achievement-metric){
+ border-radius:14px!important;border:1px solid #adcde22b!important;border-top-color:#c8ebff4a!important;
+ background:radial-gradient(ellipse 55% 90% at var(--inner-x,12%) -38%,#94dfff20,transparent),linear-gradient(124deg,#99d4ff0b,transparent),#0d1824a8!important;
+ box-shadow:inset 0 1px #ffffff09,0 10px 34px #0002!important;
+}
+html.deck .site-header #primary-nav{background-color:#08121df2!important}
+html.deck #primary-nav .nav-slider{border:1px solid #83dcff42!important;border-radius:9px!important;background:#6edfff16!important;box-shadow:none!important}
+html.deck #primary-nav a.is-active,html.deck #education h1 span,html.deck main #certificates .certificate-grid article a,html.deck .mobile-glass-link.is-active{color:var(--acid)!important}
+html.deck #primary-nav a{font:600 12px/1.35 Inter,sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+html.deck main .section :is(.eyebrow,.mini-label){font:500 11px/1.4 var(--mono)!important;letter-spacing:.115em!important;color:#9cc7db!important}
+html.deck main #education .education-shell .section-intro{
+ display:grid!important;grid-template-columns:1fr 1fr!important;gap:2vw!important;
+ margin:0 0 clamp(14px,2vh,26px)!important;align-items:center!important
+}
+html.deck main #education .intro-text{min-width:0}
+html.deck main #education .intro-text h1{font-size:clamp(52px,6.65vw,120px)!important;line-height:1.05!important;margin:12px 0!important}
+html.deck main #education .intro-text .intro-copy{font-size:clamp(16px,1.33vw,22px)!important;max-width:46ch!important}
+.intro-actions{display:flex;gap:12px;margin-top:22px;align-items:center}
+.intro-actions button,.architecture button,.processor .layer-label,html.deck main .card-pager button{
+ cursor:pointer;color:#e6f3ff;padding:0 16px;border-radius:8px!important;min-height:42px;
+ font:550 13px/1.3 Inter,sans-serif;border:1px solid #bddffd38;background:#bddffd0a
+}
+.intro-actions button:hover,.architecture button:hover,.processor:hover .layer-label{border-color:#81e4ff91;background:#76d5ff14}
+.intro-actions #see-work{background:#9beaff;color:#07131c;border-color:transparent}
+.intro-actions #see-work span{padding-left:12px}
+.intro-actions kbd{font:11px var(--mono);margin-left:8px;color:#a9c4dd}
+.processor{position:relative;display:block;width:100%;height:clamp(230px,41vh,480px);background:none;border:none;padding:0;cursor:pointer}
+.processor svg{display:block;width:100%;height:100%;overflow:visible}
+.processor .layer-label{position:absolute;bottom:4px;right:0;display:flex;align-items:center;min-height:32px;font:11px var(--mono);color:#b6e9f9}
+.processor .lid{transform:translateY(-52px)}
+.processor .die{transform:translateY(-26px)}
+.processor[aria-pressed=true] .lid{transform:translateY(-118px)}
+.processor[aria-pressed=true] .die{transform:translateY(-47px)}
+.processor[aria-pressed=true] .base{transform:translateY(34px)}
+@media(prefers-reduced-motion:no-preference){
+ .processor :is(.base,.die,.lid){transition:transform .62s cubic-bezier(.18,.78,.18,1)}
+ .processor .signal{animation:transmit 5s linear infinite}
+ @keyframes transmit{to{stroke-dashoffset:-328}}
+}
+html.deck main #education .education-grid article{justify-content:flex-start!important;padding:clamp(16px,1.7vw,32px)!important}
+html.deck main #education .education-grid article h2{font-size:clamp(21px,1.75vw,32px)!important}
+html.deck main #education .education-grid article p:not(.mini-label){margin:6px 0!important}
+html.deck main #education .meta-row{margin-top:18px!important}
+.architecture{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(142deg,#091925,#0d2637 50%,#060e18);min-width:0}
+.architecture.diagram-open .project-media{visibility:hidden!important}
+.architecture button{position:absolute;z-index:10;left:14px;bottom:14px;min-height:36px;background:#06121df2;font:12px var(--mono)}
+.architecture ol:not([hidden]){position:absolute;inset:12px 18px 52px;display:grid;grid-template-columns:1fr 1fr;gap:30px 40px;place-content:center;padding:0;margin:0;list-style:none}
+.architecture li{position:relative;display:grid;place-items:center;text-align:center;min-height:68px;color:#dbf5ff;font:clamp(12px,1.1vw,18px)/1.35 var(--mono);border:1px solid #73d5fe5e;border-radius:8px;background:linear-gradient(155deg,#26628555,#16304b44);box-shadow:inset 0 1px #c3f2ff1c}
+.architecture li:nth-child(3){grid-area:2/2}
+.architecture li:nth-child(4){grid-area:2/1;border-color:#84e6ff;background:#45bce926;color:#98e8ff}
+.architecture li:not(:last-child)::after{position:absolute;display:grid;place-items:center;color:#87d7fa;font-size:20px}
+.architecture li:first-child::after{content:"→";left:100%;width:40px}
+.architecture li:nth-child(2)::after{content:"↓";top:100%;height:30px}
+.architecture li:nth-child(3)::after{content:"←";right:100%;width:40px}
+html.deck main #projects .project-grid article.project-card .architecture .project-media{position:absolute!important;inset:0!important;height:100%!important}
+@media(max-width:850px){
+ html.deck main #education .education-shell .section-intro{grid-template-columns:1fr!important;gap:4px!important}
+ html.deck main #education .intro-text h1{font-size:clamp(36px,9vw,58px)!important;margin:0 0 6px!important}
+ html.deck main #education .intro-text .intro-copy{font-size:14px!important;margin:4px 0!important}
+ .intro-actions{margin-top:10px;gap:8px}
+ .intro-actions kbd{display:none}
+ .intro-actions button{font-size:12px;padding:0 10px;min-height:38px}
+ .processor{height:clamp(110px,21vh,205px)}
+ .processor .layer-label{font-size:10px;bottom:0;min-height:24px;padding:0 6px}
+ .architecture{height:168px}
+ .architecture ol:not([hidden]){inset:8px 12px 48px;gap:22px 40px}
+ .architecture li{min-height:42px}
+ .architecture li:nth-child(2)::after{height:22px}
+ .architecture button{min-height:32px;bottom:8px;left:12px}
+}
+@media(max-height:750px) and (max-width:850px){
+ .processor{height:98px}
+ .architecture{height:144px}
+ .architecture li{min-height:30px;font-size:11px}
+ html.deck main #education .intro-text .intro-copy{display:none!important}
+ html.deck main #education .education-grid article h2{font-size:18px!important;margin:6px 0!important}
+ html.deck main #education .education-grid article p:not(.mini-label){font-size:13px!important}
+}
+@media(min-width:851px) and (max-height:790px){
+ .processor{height:36vh}
+ html.deck main #education .education-grid article h2{margin-block:6px!important}
+}
+@media(max-width:360px) and (max-height:740px){
+ .architecture{height:126px}
+ .architecture ol:not([hidden]){inset:3px 9px 44px;gap:18px 40px}
+ .architecture li:nth-child(2)::after{height:18px}
+ .architecture li{min-height:26px}
+}
+html.deck #command-hud .command-panel{background:#081524f7!important;border:1px solid #8fdfff44!important;border-radius:18px!important}
+html.deck #command-hud .command-item:focus-visible{background:#85dfef22!important;outline-offset:-2px!important}

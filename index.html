@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=contentinteractive1">
-<link rel="stylesheet" href="assets/css/enhance.css?v=prism3">
-<link rel="stylesheet" href="assets/css/liquidglass.css?v=prism3">
+<link rel="stylesheet" href="assets/css/enhance.css?v=silicon4">
+<link rel="stylesheet" href="assets/css/liquidglass.css?v=silicon4">
 </head>
 <body>
 <div id="loader" aria-hidden="true"><div class="loader-glass"><strong>RJ<span>.</span></strong><small>INITIALIZING</small><i><b></b></i></div></div>
@@ -63,11 +63,56 @@
   <div class="section-kicker"><b></b><em>EDUCATION / PROFILE</em></div>
   <div class="education-shell glass-panel">
     <div class="section-intro">
-      <div>
-        <p class="eyebrow">COMPUTER SCIENCE &amp; ENGINEERING · JUET</p>
-        <h1>Rishabh <span>Jain</span></h1>
-      </div>
-      <p class="intro-copy">I build robotics systems, connected devices and open-source tools for chip design.</p>
+<div class="intro-text">
+  <p class="eyebrow">COMPUTER SCIENCE &amp; ENGINEERING · JUET</p>
+  <h1>Rishabh <span>Jain</span></h1>
+  <p class="intro-copy">I build robotics systems, connected devices and open-source tools for chip design.</p>
+  <div class="intro-actions"><button id="see-work">Explore projects <span>↗</span></button><button id="command-trigger" aria-haspopup="dialog">Search portfolio <kbd>Ctrl K</kbd></button></div>
+</div>
+<button class="processor" type="button" aria-pressed="false" aria-label="Separate the processor layers">
+<svg viewBox="0 0 640 350" aria-hidden="true" fill="none">
+ <defs>
+  <linearGradient id="silicon" x2="1" y2="1"><stop stop-color="#628daa"/><stop offset=".35" stop-color="#183348"/><stop offset=".8" stop-color="#071724"/><stop offset="1" stop-color="#427799"/></linearGradient>
+  <linearGradient id="rim"><stop stop-color="#82dafa"/><stop offset=".17" stop-color="#153348"/><stop offset=".495" stop-color="#39728e"/><stop offset=".5" stop-color="#b7eaff"/><stop offset=".51" stop-color="#183f59"/><stop offset=".85" stop-color="#091e31"/><stop offset="1" stop-color="#63add8"/></linearGradient>
+  <linearGradient id="cover" x2=".85" y2=".35"><stop stop-color="#b5dcf1"/><stop offset=".3" stop-color="#476984"/><stop offset=".65" stop-color="#19394c"/><stop offset="1" stop-color="#102436"/></linearGradient>
+  <radialGradient id="aura"><stop stop-color="#38d4ff" stop-opacity=".52"/><stop offset="1" stop-color="#0077ee" stop-opacity="0"/></radialGradient>
+  <pattern id="bus" width="11" height="11" patternUnits="userSpaceOnUse"><path d="M1 0V11M5 0V11" stroke="#abedff" opacity=".42"/></pattern>
+  <g id="board">
+    <path d="M-156 0v14L0 90l156-76V0" fill="url(#rim)" stroke="#83c8ef" stroke-width=".8"/>
+    <path d="M0 -76 156 0 0 76 -156 0Z" fill="url(#silicon)" stroke="#96dafb"/>
+    <path d="M0 -69 142 0 0 69 -142 0Z" stroke="#87c7e4" opacity=".7"/>
+    <g transform="matrix(.71 .345 -.71 .345 0 0)"><rect x="-91" y="-91" width="182" height="182" fill="url(#bus)"/><rect x="-68" y="-68" width="136" height="136" fill="#14374c" stroke="#5edbff"/></g>
+  </g>
+  <g id="traces" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">
+   <path d="M-75 42 -166 87H-223L-300 125M-87 36 -168 76H-226L-310 117M-99 30 -170 65H-231L-299 99M-111 24 -188 62 -310 1M-123 18 -188 50 -300 -6M-135 12 -188 38 -281 -9M-147 6 -188 26 -260 -10"/>
+  </g>
+ </defs>
+ <ellipse cx="320" cy="195" rx="312" ry="154" fill="url(#aura)"/>
+ <g transform="translate(320 202)" color="#4082a7" opacity=".68">
+  <use href="#traces"/><use href="#traces" transform="scale(-1 1)"/><use href="#traces" transform="scale(1 -1)"/><use href="#traces" transform="scale(-1 -1)"/>
+  <path class="signal" d="M-300 125 -223 87H-166L-75 42M75 -42 166 -87H223L300 -125" stroke="#88efff" stroke-width="2" stroke-dasharray="48 280"/>
+  <path d="M-204 0 0 -101 204 0 0 101Z" stroke="#427e9b"/>
+ </g>
+ <g transform="translate(320 206)">
+  <g class="base"><use href="#board"/></g>
+  <g class="die">
+    <use href="#board" transform="scale(.91)"/>
+    <g transform="matrix(.71 .345 -.71 .345 0 0)" stroke="#83f4ff" fill="#0b627d">
+    <rect x="-71" y="-71" width="142" height="142" fill="#0d2031"/>
+    <path d="M-64 -64h76v76h-76Z M21 -64h43v76H21Z M-64 21H64v43H-64Z"/>
+    <path d="M-61 -61h70v70h-70Z M-61 24H61v37H-61Z" fill="url(#bus)"/>
+    </g>
+  </g>
+  <g class="lid">
+    <path d="M-126 0v13L0 75l126-62V0" fill="url(#rim)" stroke="#b5e4ff"/>
+    <path d="M0 -62 126 0 0 62 -126 0Z" fill="url(#cover)" stroke="#daefff" stroke-width="1.5"/>
+    <path d="M0 -57 116 0 0 57 -116 0Z" stroke="#bfdff2" opacity=".5"/>
+    <text transform="matrix(.93 .455 -.92 .45 0 0)" y="15" text-anchor="middle" fill="#dcf6ff" font-family="monospace" font-weight="bold" font-size="45">RJ</text>
+  </g>
+ </g>
+</svg>
+<span class="layer-label">Expand layers</span>
+</button>
     </div>
     <div class="education-grid">
       <article class="education-card">
@@ -265,7 +310,7 @@
   <div class="command-backdrop" data-command-close></div>
   <div class="command-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="command-title">
     <div class="command-head"><div><span class="eyebrow">SYSTEM NAVIGATION</span><h2 id="command-title">Command Center</h2></div><kbd>ESC</kbd></div>
-    <label class="command-search"><span>⌕</span><input id="command-input" autocomplete="off" placeholder="Jump to section, project or action…"><kbd>⌘K</kbd></label>
+    <label class="command-search"><span>⌕</span><input id="command-input" autocomplete="off" placeholder="Search sections, projects or skills…"><kbd>↵</kbd></label>
     <div class="command-results" id="command-results"></div>
   </div>
 </div>
@@ -277,7 +322,7 @@
   </article>
 </div>
 <div class="hud-toast" id="hud-toast" role="status"></div>
-<script type="module" src="assets/js/script.js?v=prism3"></script>
-<script src="assets/js/enhance.js?v=prism3" defer></script>
+<script type="module" src="assets/js/script.js?v=silicon4"></script>
+<script src="assets/js/enhance.js?v=silicon4" defer></script>
 </body>
 </html>
